@@ -1,0 +1,41 @@
+{% extends "inventory/base.html" %}
+{% block title %}Stock ledger{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Last 100 lines</p>
+    <h1>Stock ledger</h1>
+  </div>
+</header>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>When</th>
+      <th>SKU</th>
+      <th>Action</th>
+      <th>Qty</th>
+      <th>Before</th>
+      <th>After</th>
+      <th>Note</th>
+      <th>By</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for movement in movements %}
+      <tr>
+        <td class="mono">{{ movement.created_at }}</td>
+        <td class="mono"><a href="{{ movement.part.get_absolute_url }}">{{ movement.part.sku }}</a></td>
+        <td>{{ movement.get_movement_type_display }}</td>
+        <td class="num">{{ movement.quantity }}</td>
+        <td class="num">{{ movement.quantity_before }}</td>
+        <td class="num">{{ movement.quantity_after }}</td>
+        <td>{{ movement.reason|default:movement.reference|default:"—" }}</td>
+        <td>{{ movement.created_by|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8">The ledger is empty. Receive stock on a part to write the first line.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

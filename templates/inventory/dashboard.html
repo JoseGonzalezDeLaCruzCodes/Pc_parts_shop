@@ -1,0 +1,107 @@
+{% extends "inventory/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Today on the bench</p>
+    <h1>On the shelf</h1>
+  </div>
+  <a class="btn" href="{% url 'inventory:part_create' %}">Add a part</a>
+</header>
+
+<section class="stat-row" aria-label="Shop totals">
+  <article class="stat">
+    <p class="stat-label">Active parts</p>
+    <p class="stat-value">{{ totals.active_parts }}</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Units on hand</p>
+    <p class="stat-value">{{ totals.units_on_hand }}</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Stock at cost</p>
+    <p class="stat-value">${{ totals.stock_value|floatformat:2 }}</p>
+  </article>
+  <article class="stat {% if totals.low_stock_count %}stat-alert{% endif %}">
+    <p class="stat-label">Below reorder</p>
+    <p class="stat-value">{{ totals.low_stock_count }}</p>
+  </article>
+</section>
+
+<section class="split">
+  <div>
+    <div class="section-head">
+      <h2>Pull these first</h2>
+      <a href="{% url 'inventory:part_list' %}?stock=low">See all low stock</a>
+    </div>
+    <div class="bin-grid">
+      {% for row in low_stock %}
+        <a class="bin-tag {% if row.quantity == 0 %}is-empty{% endif %}" href="{% url 'inventory:part_detail' row.id %}">
+          <span class="bin-loc">{{ row.bin_location|default:"—" }}</span>
+          <span class="bin-sku">{{ row.sku }}</span>
+          <span class="bin-name">{{ row.name }}</span>
+          <span class="bin-qty">{{ row.quantity }} left · reorder {{ row.reorder_level }}</span>
+        </a>
+      {% empty %}
+        <p class="empty">Every active part is above its reorder level.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="section-head">
+      <h2>Value by drawer</h2>
+    </div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Units</th>
+          <th>At cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in by_category %}
+          <tr>
+            <td>{{ row.category }}</td>
+            <td class="num">{{ row.units_on_hand }}</td>
+            <td class="num">${{ row.stock_value|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Latest ledger lines</h2>
+    <a href="{% url 'inventory:movement_list' %}">Full ledger</a>
+  </div>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>SKU</th>
+        <th>Action</th>
+        <th>Qty</th>
+        <th>After</th>
+        <th>Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in movements %}
+        <tr>
+          <td class="mono">{{ row.created_at }}</td>
+          <td class="mono">{{ row.sku }}</td>
+          <td>{{ row.movement_type }}</td>
+          <td class="num">{{ row.quantity }}</td>
+          <td class="num">{{ row.quantity_after }}</td>
+          <td>{{ row.reason|default:row.reference|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">No stock movements yet. Receive a shipment to start the ledger.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

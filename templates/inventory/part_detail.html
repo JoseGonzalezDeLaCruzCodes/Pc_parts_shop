@@ -1,0 +1,70 @@
+{% extends "inventory/base.html" %}
+{% block title %}{{ part.sku }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ part.category.name }} · {{ part.brand.name }}</p>
+    <h1>{{ part.name }}</h1>
+    <p class="mono sku-line">{{ part.sku }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-quiet" href="{% url 'inventory:part_edit' part.pk %}">Edit part</a>
+    <a class="btn" href="{% url 'inventory:stock_move' part.pk %}">Move stock</a>
+  </div>
+</header>
+
+<section class="detail-grid">
+  <article class="bin-tag bin-tag-lg {% if part.quantity == 0 %}is-empty{% elif part.is_low_stock %}is-low{% endif %}">
+    <span class="bin-loc">{{ part.bin_location|default:"No bin" }}</span>
+    <span class="bin-sku">{{ part.sku }}</span>
+    <span class="bin-name">{{ part.quantity }} on hand</span>
+    <span class="bin-qty">Reorder at {{ part.reorder_level }}</span>
+  </article>
+  <dl class="facts">
+    <div><dt>Specs</dt><dd>{{ part.specs|default:"—" }}</dd></div>
+    <div><dt>Supplier</dt><dd>{{ part.supplier|default:"—" }}</dd></div>
+    <div><dt>Cost</dt><dd>${{ part.unit_cost }}</dd></div>
+    <div><dt>Price</dt><dd>${{ part.unit_price }}</dd></div>
+    <div><dt>Margin</dt><dd>${{ part.margin }}</dd></div>
+    <div><dt>Stock at cost</dt><dd>${{ part.stock_value }}</dd></div>
+  </dl>
+</section>
+
+{% if part.description %}
+  <p class="lede">{{ part.description }}</p>
+{% endif %}
+
+<section>
+  <div class="section-head">
+    <h2>Ledger for this SKU</h2>
+  </div>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>Action</th>
+        <th>Qty</th>
+        <th>Before</th>
+        <th>After</th>
+        <th>Note</th>
+        <th>By</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movement in movements %}
+        <tr>
+          <td class="mono">{{ movement.created_at }}</td>
+          <td>{{ movement.get_movement_type_display }}</td>
+          <td class="num">{{ movement.quantity }}</td>
+          <td class="num">{{ movement.quantity_before }}</td>
+          <td class="num">{{ movement.quantity_after }}</td>
+          <td>{{ movement.reason|default:movement.reference|default:"—" }}</td>
+          <td>{{ movement.created_by|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No movements recorded for this part yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

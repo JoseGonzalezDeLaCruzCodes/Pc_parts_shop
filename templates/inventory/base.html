@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bin inventory{% endblock %} · Parts bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'inventory/css/app.css' %}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="{% url 'inventory:dashboard' %}">
+        <span class="brand-kicker">Shop floor</span>
+        <span class="brand-name">Parts bench</span>
+      </a>
+      <nav class="rail-nav" aria-label="Inventory">
+        <a href="{% url 'inventory:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">Overview</a>
+        <a href="{% url 'inventory:part_list' %}" class="{% if request.resolver_match.url_name == 'part_list' %}is-active{% endif %}">All parts</a>
+        <a href="{% url 'inventory:category_list' %}" class="{% if request.resolver_match.url_name == 'category_list' %}is-active{% endif %}">Categories</a>
+        <a href="{% url 'inventory:movement_list' %}" class="{% if request.resolver_match.url_name == 'movement_list' %}is-active{% endif %}">Stock ledger</a>
+        <a href="{% url 'inventory:part_create' %}">Add a part</a>
+      </nav>
+      <div class="drawer-index">
+        <p class="rail-label">Bins</p>
+        <ul>
+          {% for category in nav_categories %}
+            <li>
+              <a href="{% url 'inventory:part_list' %}?category={{ category.id }}">{{ category.name }}</a>
+            </li>
+          {% empty %}
+            <li class="muted">No categories yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="rail-foot">
+        {% if nav_low_stock_count %}
+          <a class="low-pill" href="{% url 'inventory:part_list' %}?stock=low">{{ nav_low_stock_count }} below reorder</a>
+        {% endif %}
+        <p class="who">{{ request.user.username }}</p>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="linkish">Sign out</button>
+        </form>
+        <a class="admin-link" href="{% url 'admin:index' %}">Django admin</a>
+      </div>
+    </aside>
+    <main class="floor">
+      {% if messages %}
+        <ul class="flashes">
+          {% for message in messages %}
+            <li class="flash flash-{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

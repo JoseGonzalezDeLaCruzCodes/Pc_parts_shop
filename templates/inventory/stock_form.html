@@ -1,0 +1,28 @@
+{% extends "inventory/base.html" %}
+{% block title %}Move {{ part.sku }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ part.bin_location|default:"No bin" }} · {{ part.quantity }} on hand</p>
+    <h1>Move stock</h1>
+    <p class="mono sku-line">{{ part.sku }} · {{ part.name }}</p>
+  </div>
+</header>
+
+<form class="stack-form narrow" method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="btn" type="submit">Record movement</button>
+    <a class="btn btn-quiet" href="{{ part.get_absolute_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

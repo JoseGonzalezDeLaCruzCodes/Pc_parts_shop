@@ -1,0 +1,56 @@
+{% extends "inventory/base.html" %}
+{% block title %}All parts{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ part_count }} part{{ part_count|pluralize }}</p>
+    <h1>All parts</h1>
+  </div>
+  <a class="btn" href="{% url 'inventory:part_create' %}">Add a part</a>
+</header>
+
+<form class="filters" method="get">
+  {{ form.q }}
+  {{ form.category }}
+  {{ form.brand }}
+  {{ form.supplier }}
+  {{ form.stock }}
+  <button class="btn btn-quiet" type="submit">Filter</button>
+</form>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>Bin</th>
+      <th>SKU</th>
+      <th>Part</th>
+      <th>Category</th>
+      <th>On hand</th>
+      <th>Price</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for part in parts %}
+      <tr class="{% if part.quantity == 0 %}row-empty{% elif part.is_low_stock %}row-low{% endif %}">
+        <td class="mono">{{ part.bin_location|default:"—" }}</td>
+        <td class="mono"><a href="{{ part.get_absolute_url }}">{{ part.sku }}</a></td>
+        <td>
+          <strong>{{ part.name }}</strong>
+          <span class="sub">{{ part.brand.name }}{% if part.specs %} · {{ part.specs }}{% endif %}</span>
+        </td>
+        <td>{{ part.category.name }}</td>
+        <td class="num">{{ part.quantity }}</td>
+        <td class="num">${{ part.unit_price }}</td>
+        <td class="row-actions">
+          <a href="{% url 'inventory:stock_move' part.pk %}">Move stock</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="7">No parts match that filter. Clear the search or add a part.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
